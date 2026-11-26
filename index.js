@@ -1,47 +1,53 @@
+
 // Import all packages
 const express = require('express')
 const cors = require('cors')
-// loads .env file contents into process.env by default.
+const path = require('path')
+
+// Load environment variables
 require('dotenv').config()
-const routes = require("./routes/allRoutes")
+
+const routes = require('./routes/allRoutes')
 require('./config/db')
 
-
-
-
-// create server
+// Create server
 const server = express()
-// enable cors in server
+
+// Enable CORS
 server.use(cors())
 
-// parse JSON to js content
+// Parse JSON
 server.use(express.json())
 
-// use routes
+// Serve uploaded files using an absolute path
+server.use('/uploads', express.static(path.join(__dirname, 'uploads')))
+
+// Use routes
 server.use(routes)
 
-// handling static file/folder
-server.use("/uploads",express.static("./uploads"))
-
-
-// port
-const PORT = process.env.PORT
-
-// start server 
-server.listen(PORT,()=>{
-    console.log("Server Started.....");  
+// Global error handling
+server.use((err, req, res, next) => {
+    console.error(err)
+    res.status(500).json({
+        message: err.message || 'Internal Server Error'
+    })
 })
 
-// handling global errores in server using application specific middleware
-server.use((err,req,res,next)=>{
-    res.status(500).json(err.message)
+// Home route
+server.get('/', (req, res) => {
+    res.status(200).send(
+        '<h1>Server Started and waiting for request !!!!</h1>'
+    )
 })
 
-// resolve api in browser using get request
-server.get('/',(req,res)=>{
-    res.status(200).send('<h1>Server Started and waiting for request !!!!</h1>')
+server.post('/', (req, res) => {
+    res.status(200).send('Post Request')
 })
 
-server.post("/",(req,res)=>{
-    res.status(200).send("Post Request")
+// Port
+const PORT = process.env.PORT || 3000
+
+// Start server
+server.listen(PORT, () => {
+    console.log('Server Started.....')
 })

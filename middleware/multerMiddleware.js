@@ -1,6 +1,10 @@
+
 const multer = require('multer')
 const path = require('path')
 const fs = require('fs')
+
+// Absolute uploads folder inside server
+const uploadRoot = path.join(__dirname, '..', 'uploads')
 
 // File storage configuration
 const storage = multer.diskStorage({
@@ -10,13 +14,13 @@ const storage = multer.diskStorage({
         let uploadFolder = ''
 
         if (file.fieldname === 'image') {
-            uploadFolder = './uploads/courses'
+            uploadFolder = path.join(uploadRoot, 'courses')
         }
         else if (file.fieldname === 'file') {
-            uploadFolder = './uploads/lessons'
+            uploadFolder = path.join(uploadRoot, 'lessons')
         }
         else if (file.fieldname === 'picture') {
-            uploadFolder = './uploads/profiles'
+            uploadFolder = path.join(uploadRoot, 'profiles')
         }
         else {
             return callback(new Error('Invalid file field'))

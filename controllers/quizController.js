@@ -1,3 +1,4 @@
+
 const quizzes = require('../models/quizModel')
 const courses = require('../models/courseModel')
 const enrollments = require('../models/enrollmentModel')
@@ -24,6 +25,12 @@ exports.addQuizController = async (req, res) => {
         if (String(existingCourse.instructor) !== String(req.userId)) {
             return res.status(403).json({
                 message: 'You cannot create a quiz for this course'
+            })
+        }
+
+        if (existingCourse.status !== 'published') {
+            return res.status(403).json({
+                message: 'You can create quizzes only for published courses'
             })
         }
 
@@ -78,6 +85,7 @@ exports.getCourseQuizzesController = async (req, res) => {
                     message: 'Please enroll in this course first'
                 })
             }
+
         } else if (
             req.role === 'instructor' &&
             String(course.instructor) !== String(req.userId)
@@ -139,6 +147,7 @@ exports.getSingleQuizController = async (req, res) => {
 
             // Never send correct answers to students before submission.
             const quizData = quiz.toObject()
+
             quizData.questions = quizData.questions.map(question => {
                 delete question.correctAnswer
                 return question
@@ -182,6 +191,12 @@ exports.updateQuizController = async (req, res) => {
         if (!course || String(course.instructor) !== String(req.userId)) {
             return res.status(403).json({
                 message: 'You cannot update this quiz'
+            })
+        }
+
+        if (course.status !== 'published') {
+            return res.status(403).json({
+                message: 'You can update quizzes only in published courses'
             })
         }
 
@@ -233,6 +248,13 @@ exports.deleteQuizController = async (req, res) => {
         if (!course || String(course.instructor) !== String(req.userId)) {
             return res.status(403).json({
                 message: 'You cannot delete this quiz'
+            })
+        }
+
+        // Only allow deletion when the course is published
+        if (course.status !== 'published') {
+            return res.status(403).json({
+                message: 'You can delete quizzes only from published courses'
             })
         }
 

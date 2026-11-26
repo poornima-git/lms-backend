@@ -1,3 +1,4 @@
+
 const lessons = require('../models/lessonModel')
 const courses = require('../models/courseModel')
 const enrollments = require('../models/enrollmentModel')
@@ -34,6 +35,12 @@ exports.addLessonController = async (req, res) => {
         if (String(existingCourse.instructor) !== String(req.userId)) {
             return res.status(403).json({
                 message: 'You cannot add lessons to this course'
+            })
+        }
+
+        if (existingCourse.status !== 'published') {
+            return res.status(403).json({
+                message: 'You can add lessons only to published courses'
             })
         }
 
@@ -93,6 +100,7 @@ exports.getCourseLessonsController = async (req, res) => {
                     message: 'Please enroll in this course first'
                 })
             }
+
         } else if (
             req.role === 'instructor' &&
             String(course.instructor) !== String(req.userId)
@@ -147,6 +155,7 @@ exports.getSingleLessonController = async (req, res) => {
                     message: 'Please enroll in this course first'
                 })
             }
+
         } else if (
             req.role === 'instructor' &&
             String(course.instructor) !== String(req.userId)
@@ -182,6 +191,12 @@ exports.updateLessonController = async (req, res) => {
         if (!course || String(course.instructor) !== String(req.userId)) {
             return res.status(403).json({
                 message: 'You cannot update this lesson'
+            })
+        }
+
+        if (course.status !== 'published') {
+            return res.status(403).json({
+                message: 'You can update lessons only in published courses'
             })
         }
 
@@ -245,6 +260,13 @@ exports.deleteLessonController = async (req, res) => {
         if (!course || String(course.instructor) !== String(req.userId)) {
             return res.status(403).json({
                 message: 'You cannot delete this lesson'
+            })
+        }
+
+        // Only allow deletion when the course is published
+        if (course.status !== 'published') {
+            return res.status(403).json({
+                message: 'You can delete lessons only from published courses'
             })
         }
 
