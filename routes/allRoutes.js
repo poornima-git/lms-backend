@@ -16,6 +16,7 @@ const reviewController = require('../controllers/reviewController')
 const certificateController = require('../controllers/certificateController')
 const adminController = require('../controllers/adminController')
 
+
 // Middlewares
 const authMiddleware = require('../middleware/authMiddleware')
 const adminMiddleware = require('../middleware/adminMiddleware')
@@ -295,6 +296,16 @@ router.get(
     roleMiddleware('instructor'),
     enrollmentController.getInstructorStudentsController
 )
+
+
+// Generate quiz questions using AI
+router.post(
+    '/instructor/quizzes/ai-generate',
+    authMiddleware,
+    roleMiddleware('instructor'),
+    quizController.generateAIQuizController
+)
+
 
 
 // -----------------------------------------
